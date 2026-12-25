@@ -1,1 +1,156 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1220">
+<title>SocialPilot AI</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#18263c;--text:#edf3ff;--muted:#91a1b9;--line:#26364d;--accent:#39c99a;--blue:#6599ff;--danger:#f07171;--warning:#edbd62}
+body.light{--bg:#f2f5fa;--panel:#fff;--panel2:#edf2f8;--text:#182338;--muted:#687890;--line:#dce4ef;--accent:#119d73;--blue:#3976e8;--danger:#d84d4d;--warning:#a87513}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;font-size:14px}
+button,input,textarea,select{font:inherit}button{cursor:pointer}.app{display:flex;min-height:100vh}
+.sidebar{width:230px;background:var(--panel);border-right:1px solid var(--line);padding:23px 15px;position:fixed;inset:0 auto 0 0;z-index:10;display:flex;flex-direction:column}
+.brand{font-size:21px;font-weight:800;margin:0 0 5px}.brand span{color:var(--accent)}.tagline{font-size:11px;color:var(--muted);margin-bottom:30px}
+.nav-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;margin:15px 10px 9px}
+.nav-btn{width:100%;display:flex;align-items:center;gap:12px;border:0;background:transparent;color:var(--muted);padding:12px;border-radius:9px;text-align:left;margin-bottom:4px;font-size:13px}
+.nav-btn.active,.nav-btn:hover{color:var(--accent);background:var(--panel2)}.nav-icon{width:19px;text-align:center;font-size:16px}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:15px}
+.main{margin-left:230px;width:calc(100% - 230px);padding:25px 30px 45px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:27px;gap:15px}.topbar h2{font-size:20px;margin:0}.topbar p{color:var(--muted);font-size:12px;margin:6px 0 0}.top-actions{display:flex;align-items:center;gap:9px}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:8px;padding:10px 13px}.btn.primary{background:var(--accent);border-color:var(--accent);color:#071b15;font-weight:700}.btn.small{padding:7px 10px;font-size:12px}.btn.danger{color:var(--danger)}
+.page{display:none}.page.active{display:block}.section-title{font-size:15px;margin:25px 0 13px}.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px;min-width:0}
+.stat-label{font-size:12px;color:var(--muted)}.stat-number{font-size:27px;font-weight:750;margin:12px 0 6px}.stat-note{font-size:11px;color:var(--accent)}
+.two-col{display:grid;grid-template-columns:1.4fr 1fr;gap:15px}.activity{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.activity:last-child{border:0}
+.activity strong{font-size:13px}.activity small{display:block;color:var(--muted);margin-top:5px}
+.status{font-size:10px;border-radius:20px;padding:5px 8px;background:var(--panel2);height:max-content}.status.green{color:var(--accent)}.status.yellow{color:var(--warning)}.status.red{color:var(--danger)}
+.welcome{background:linear-gradient(115deg,#142e3c,#172c49);border:1px solid #31536a;border-radius:13px;padding:23px;margin-bottom:17px}
+body.light .welcome{background:#e4f4ee;border-color:#b5dfce}.welcome h2{margin:0 0 9px;font-size:21px}.welcome p{color:var(--muted);line-height:1.6;max-width:520px}.welcome .btn{margin-top:7px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}.panel-head h3{font-size:14px;margin:0}
+.empty{text-align:center;padding:35px 15px;color:var(--muted);border:1px dashed var(--line);border-radius:10px}
+.field{margin:15px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+.field input,.field textarea,.field select{width:100%;padding:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:8px;outline:none}
+.field textarea{resize:vertical;min-height:90px}.field input:focus,.field textarea:focus{border-color:var(--accent)}
+.profile{display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);font-weight:bold}
+.profile-info{flex:1;min-width:0}.profile-info strong{display:block;font-size:13px}.profile-info small{color:var(--muted);display:block;margin-top:4px}
+.message-list{display:grid;grid-template-columns:1fr 1.3fr;gap:14px}.message-item{padding:13px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:7px}
+.message-item:hover,.message-item.selected{background:var(--panel2)}.chat-box{min-height:280px;display:flex;flex-direction:column}
+.chat-messages{flex:1;overflow:auto;max-height:350px;padding:5px}.bubble{padding:11px 13px;border-radius:12px;margin:10px 0;max-width:85%;line-height:1.5}
+.bubble.incoming{background:var(--panel2);margin-right:auto}.bubble.outgoing{background:#174e40;margin-left:auto;color:#eafff5}
+.chat-compose{display:flex;gap:8px;margin-top:12px}.chat-compose input{flex:1;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:11px}
+.approval-item{border-bottom:1px solid var(--line);padding:16px 0}.approval-item:last-child{border:0}.approval-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.switch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.switch input{accent-color:var(--accent);width:18px;height:18px}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--panel2);border:1px solid var(--line);padding:13px 17px;border-radius:9px;display:none;z-index:30}
+.footer-note{font-size:11px;color:var(--muted);margin-top:25px}
+@media(max-width:850px){.sidebar{width:65px;padding:20px 8px}.brand{font-size:0;text-align:center}.brand span{font-size:19px}.tagline,.nav-label,.nav-text{display:none}.nav-btn{justify-content:center;padding:12px 4px}.nav-icon{font-size:19px}.main{margin-left:65px;width:calc(100% - 65px);padding:20px 15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.main{padding:17px 12px}.topbar h2{font-size:18px}.top-actions .hide-mobile{display:none}.two-col,.message-list{grid-template-columns:1fr}.welcome{padding:18px}.welcome h2{font-size:18px}.card{padding:13px}.stat-number{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand">Social<span>Pilot</span> AI</div><div class="tagline">Intelligent social engagement</div>
+  <div class="nav-label">Workspace</div>
+  <button class="nav-btn active" data-page="dashboard"><span class="nav-icon">⌂</span><span class="nav-text">Dashboard</span></button>
+  <button class="nav-btn" data-page="inbox"><span class="nav-icon">▤</span><span class="nav-text">Unified Inbox</span></button>
+  <button class="nav-btn" data-page="engagement"><span class="nav-icon">◎</span><span class="nav-text">Public Engagement</span></button>
+  <button class="nav-btn" data-page="approvals"><span class="nav-icon">✓</span><span class="nav-text">Approval Centre</span></button>
+  <div class="nav-label">Intelligence</div>
+  <button class="nav-btn" data-page="assistant"><span class="nav-icon">✧</span><span class="nav-text">AI Assistant</span></button>
+  <button class="nav-btn" data-page="knowledge"><span class="nav-icon">▣</span><span class="nav-text">Knowledge Base</span></button>
+  <button class="nav-btn" data-page="analytics"><span class="nav-icon">▥</span><span class="nav-text">Analytics</span></button>
+  <div class="sidebar-bottom">
+    <button class="nav-btn" data-page="accounts"><span class="nav-icon">◎</span><span class="nav-text">Accounts</span></button>
+    <button class="nav-btn" data-page="settings"><span class="nav-icon">⚙</span><span class="nav-text">Settings</span></button>
+  </div>
+</aside>
+<main class="main">
+<header class="topbar"><div><h2 id="page-title">Dashboard</h2><p>Your intelligent social media workspace</p></div><div class="top-actions"><button class="btn hide-mobile" onclick="showPage('approvals')">Approvals <span id="approval-count">0</span></button><button class="btn" onclick="toggleTheme()" title="Change theme">◐</button></div></header>
+<section class="page active" id="dashboard">
+  <div class="welcome"><h2>Your conversations, intelligently managed.</h2><p>SocialPilot AI helps individuals and businesses manage social interactions, respond intelligently and stay in control of important conversations.</p><button class="btn primary" onclick="showPage('assistant')">Configure AI assistant →</button></div>
+  <div class="grid">
+    <div class="card"><div class="stat-label">Total conversations</div><div class="stat-number" id="stat-conversations">12</div><div class="stat-note">Prototype activity</div></div>
+    <div class="card"><div class="stat-label">AI responses</div><div class="stat-number" id="stat-replies">8</div><div class="stat-note">Simulated responses</div></div>
+    <div class="card"><div class="stat-label">Pending approvals</div><div class="stat-number" id="stat-pending">2</div><div class="stat-note">Awaiting attention</div></div>
+    <div class="card"><div class="stat-label">Connected accounts</div><div class="stat-number">0</div><div class="stat-note">Integrations not connected</div></div>
+  </div>
+  <h3 class="section-title">Workspace overview</h3>
+  <div class="two-col">
+    <div class="card"><div class="panel-head"><h3>Recent activity</h3><span class="status green">Live prototype</span></div>
+      <div class="activity"><div><strong>AI assistant configured</strong><small>Personality settings available</small></div><span class="status green">Ready</span></div>
+      <div class="activity"><div><strong>Approval centre</strong><small>Review sensitive conversations</small></div><span class="status yellow">2 pending</span></div>
+      <div class="activity"><div><strong>Social integrations</strong><small>Connect supported accounts later</small></div><span class="status">Not connected</span></div>
+    </div>
+    <div class="card"><div class="panel-head"><h3>Agent status</h3><span class="status green">Prototype ready</span></div><div class="stat-number" style="font-size:19px">Hybrid mode</div><p class="muted">Ordinary replies can be simulated automatically. Sensitive matters are routed to the approval centre.</p><button class="btn small" onclick="showPage('settings')">Configure safety rules</button></div>
+  </div>
+  <p class="footer-note">Demonstration data only. No real social media accounts are currently connected.</p>
+</section>
+<section class="page" id="inbox">
+  <div class="panel-head"><h3>Unified conversation inbox</h3><span class="status">Demo messages</span></div>
+  <div class="message-list"><div class="card" id="message-list"></div><div class="card"><div class="panel-head"><h3 id="chat-name">Select a conversation</h3></div><div class="chat-box"><div class="chat-messages" id="chat-messages"><div class="empty">Choose a conversation to view messages.</div></div><div class="chat-compose"><input id="chat-input" placeholder="Write a reply..."><button class="btn primary" onclick="sendReply()">Send</button></div></div></div></div>
+</section>
+<section class="page" id="engagement"><div class="card"><div class="panel-head"><h3>Public engagement</h3><span class="status">Simulation</span></div><p class="muted">Preview how the assistant handles comments on public posts.</p><div class="approval-item"><strong>Sample public comment</strong><p>How can I learn more about your services?</p><div class="field"><label>Suggested AI response</label><textarea id="public-reply">Thanks for your interest! We'd be happy to help. Please let us know what you'd like to know about our services.</textarea></div><button class="btn primary" onclick="toast('Demo response prepared. No public post was sent.')">Prepare response</button></div><p class="footer-note">Live public comments will require an approved social platform integration.</p></div></section>
+<section class="page" id="approvals"><div class="card"><div class="panel-head"><h3>Human approval centre</h3><span class="status yellow" id="approval-label">2 pending</span></div><p class="muted">Sensitive or uncertain messages are held here for human review.</p><div id="approval-list"></div></div></section>
+<section class="page" id="assistant">
+  <div class="two-col">
+    <div class="card"><h3>AI personality studio</h3><p class="muted">Define how your assistant communicates.</p>
+      <div class="field"><label>Assistant name</label><input id="agent-name" value="SocialPilot Assistant"></div>
+      <div class="field"><label>Communication style</label><select id="agent-tone"><option>Professional and friendly</option><option>Warm and conversational</option><option>Formal and corporate</option><option>Casual and expressive</option><option>Concise and direct</option></select></div>
+      <div class="field"><label>Response language</label><select id="agent-language"><option>English</option><option>English and Nigerian Pidgin</option><option>French</option><option>Spanish</option></select></div>
+      <div class="field"><label>Additional instructions</label><textarea id="agent-instructions" placeholder="Describe how your assistant should communicate..."></textarea></div><button class="btn primary" onclick="saveAgent()">Save personality</button>
+    </div>
+    <div class="card"><h3>Test your assistant</h3><p class="muted">Try a conversation in this local prototype.</p><div class="field"><label>Enter a message</label><textarea id="test-message" placeholder="Example: Hello, what services do you offer?"></textarea></div><button class="btn primary" onclick="testAI()">Generate demo response</button><div class="field"><label>Assistant response</label><div id="ai-output" class="empty">Your test response will appear here.</div></div><p class="footer-note">This is a rule-based demonstration, not a live OpenAI connection.</p></div>
+  </div>
+</section>
+<section class="page" id="knowledge"><div class="card"><h3>Knowledge base</h3><p class="muted">Add verified information your assistant can use when answering questions.</p><div class="field"><label>Information title</label><input id="knowledge-title" placeholder="e.g. Business introduction"></div><div class="field"><label>Information or answer</label><textarea id="knowledge-content" placeholder="Enter services, FAQs, policies, prices or useful information..."></textarea></div><button class="btn primary" onclick="addKnowledge()">Save information</button><h3 class="section-title">Saved information</h3><div id="knowledge-list"><div class="empty">No knowledge entries yet.</div></div></div></section>
+<section class="page" id="analytics"><div class="grid">
+  <div class="card"><div class="stat-label">Conversations</div><div class="stat-number">12</div><div class="stat-note">Sample data</div></div><div class="card"><div class="stat-label">Replies generated</div><div class="stat-number" id="analytics-replies">8</div><div class="stat-note">Sample data</div></div><div class="card"><div class="stat-label">Approval requests</div><div class="stat-number" id="analytics-pending">2</div><div class="stat-note">Sample data</div></div><div class="card"><div class="stat-label">Connected platforms</div><div class="stat-number">0</div><div class="stat-note">Awaiting integration</div></div>
+  </div><div class="card" style="margin-top:15px"><h3>Engagement report</h3><p class="muted">Actual analytics will become available when real social accounts are connected.</p><div class="empty">No live platform analytics available yet.</div></div></section>
+<section class="page" id="accounts"><div class="card"><h3>Social account management</h3><p class="muted">Connect social accounts through official integrations when they become available.</p>
+  <div class="profile"><div class="avatar">X</div><div class="profile-info"><strong>X (Twitter)</strong><small>Integration not connected</small></div><span class="status">Planned</span></div>
+  <div class="profile"><div class="avatar">IG</div><div class="profile-info"><strong>Instagram</strong><small>Integration not connected</small></div><span class="status">Planned</span></div>
+  <div class="profile"><div class="avatar">f</div><div class="profile-info"><strong>Facebook</strong><small>Integration not connected</small></div><span class="status">Planned</span></div>
+  <div class="profile"><div class="avatar">W</div><div class="profile-info"><strong>WhatsApp Business</strong><small>Integration not connected</small></div><span class="status">Planned</span></div>
+  <p class="footer-note">No login credentials or social media passwords should be entered into this prototype.</p></div></section>
+<section class="page" id="settings"><div class="card"><h3>General settings</h3>
+  <div class="switch"><div><strong>Hybrid operating mode</strong><div class="muted">Automatic ordinary replies with human oversight.</div></div><input type="checkbox" checked disabled></div>
+  <div class="switch"><div><strong>Automatic replies</strong><div class="muted">Enable ordinary replies in future live integrations.</div></div><input type="checkbox" id="auto-replies" checked></div>
+  <div class="switch"><div><strong>Require approval for sensitive matters</strong><div class="muted">Always hold high-risk messages for review.</div></div><input type="checkbox" id="sensitive-approval" checked></div>
+  <div class="switch"><div><strong>Notify on pending approvals</strong><div class="muted">Show approval requests in the workspace.</div></div><input type="checkbox" checked></div>
+  <h3 class="section-title">Appearance</h3><button class="btn" onclick="toggleTheme()">Switch light / dark theme</button><h3 class="section-title">About</h3><p class="muted">SocialPilot AI · Prototype v1.0</p><p class="muted">Intelligent conversations. Smarter engagement.</p></div></section>
+</main></div>
+<div class="toast" id="toast"></div>
+<script>
+const pages={dashboard:"Dashboard",inbox:"Unified Inbox",engagement:"Public Engagement",approvals:"Approval Centre",assistant:"AI Assistant",knowledge:"Knowledge Base",analytics:"Analytics",accounts:"Accounts",settings:"Settings"};
+let conversations=[
+{id:1,name:"Alex Morgan",initial:"A",message:"Hello! Can you tell me more about your services?",status:"Ordinary",messages:[{from:"user",text:"Hello! Can you tell me more about your services?"}]},
+{id:2,name:"Jordan Lee",initial:"J",message:"I have a complaint about a recent order.",status:"Sensitive",messages:[{from:"user",text:"I have a complaint about a recent order?"}]},
+{id:3,name:"Taylor James",initial:"T",message:"What are your opening hours?",status:"Ordinary",messages:[{from:"user",text:"What are your opening hours?"}]}
+];
+let approvals=[
+{id:1,name:"Jordan Lee",message:"I have a complaint about a recent order.",draft:"Thank you for bringing this to our attention. We sincerely apologise for the inconvenience. Could you share more details so we can investigate?",reason:"Customer complaint"},
+{id:2,name:"Unknown contact",message:"Can you guarantee a full refund today?",draft:"I'd be happy to have the relevant team review your refund request. We cannot promise an outcome before checking the details.",reason:"Financial commitment"}
+];
+let selectedId=null,replyCount=8;
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll(".nav-btn[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));document.getElementById("page-title").textContent=pages[id];if(id==="inbox")renderInbox();if(id==="approvals")renderApprovals()}
+document.querySelectorAll(".nav-btn[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+function toast(message){const el=document.getElementById("toast");el.textContent=message;el.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display="none",2800)}
+function toggleTheme(){document.body.classList.toggle("light");localStorage.setItem("sp-theme",document.body.classList.contains("light")?"light":"dark")}
+if(localStorage.getItem("sp-theme")==="light")document.body.classList.add("light");
+function updateStats(){document.getElementById("stat-pending").textContent=approvals.length;document.getElementById("approval-count").textContent=approvals.length;document.getElementById("approval-label").textContent=approvals.length+" pending";document.getElementById("analytics-pending").textContent=approvals.length;document.getElementById("stat-replies").textContent=replyCount;document.getElementById("analytics-replies").textContent=replyCount}
+function renderInbox(){const list=document.getElementById("message-list");list.innerHTML="";conversations.forEach(c=>{const item=document.createElement("div");item.className="message-item "+(selectedId===c.id?"selected":"");item.innerHTML=`<strong>${c.initial} · ${c.name}</strong><p class="muted">${escapeHTML(c.message)}</p><span class="status">${c.status}</span>`;item.onclick=()=>selectConversation(c.id);list.appendChild(item)});if(selectedId===null&&conversations.length)selectConversation(conversations[0].id)}
+function selectConversation(id){selectedId=id;const c=conversations.find(x=>x.id===id);if(!c)return;document.getElementById("chat-name").textContent=c.name;const box=document.getElementById("chat-messages");box.innerHTML="";c.messages.forEach(m=>{const b=document.createElement("div");b.className="bubble "+(m.from==="user"?"incoming":"outgoing");b.textContent=m.text;box.appendChild(b)});renderInboxListOnly();box.scrollTop=box.scrollHeight}
+function renderInboxListOnly(){const list=document.getElementById("message-list");list.innerHTML="";conversations.forEach(c=>{const item=document.createElement("div");item.className="message-item "+(selectedId===c.id?"selected":"");item.innerHTML=`<strong>${c.initial} · ${c.name}</strong><p class="muted">${escapeHTML(c.message)}</p><span class="status">${c.status}</span>`;item.onclick=()=>selectConversation(c.id);list.appendChild(item)})}
+function sendReply(){const input=document.getElementById("chat-input"),text=input.value.trim();if(!text||selectedId===null)return;const c=conversations.find(x=>x.id===selectedId);c.messages.push({from:"agent",text});c.message="You: "+text;input.value="";selectConversation(c.id);toast("Demo reply added to conversation.")}
+function renderApprovals(){const list=document.getElementById("approval-list");list.innerHTML="";if(!approvals.length){list.innerHTML='<div class="empty">All caught up! No pending approvals.</div>';updateStats();return}approvals.forEach(a=>{const item=document.createElement("div");item.className="approval-item";const heading=document.createElement("strong");heading.textContent=a.name;const reason=document.createElement("span");reason.className="status yellow";reason.textContent=a.reason;const incoming=document.createElement("p");incoming.textContent=a.message;const label=document.createElement("div");label.className="muted";label.textContent="AI suggested response";const draft=document.createElement("textarea");draft.style.width="100%";draft.style.background="var(--bg)";draft.style.color="var(--text)";draft.style.border="1px solid var(--line)";draft.style.padding="10px";draft.style.borderRadius="8px";draft.value=a.draft;const actions=document.createElement("div");actions.className="approval-actions";const approve=document.createElement("button");approve.className="btn primary small";approve.textContent="Approve demo reply";approve.onclick=()=>{approvals=approvals.filter(x=>x.id!==a.id);replyCount++;updateStats();renderApprovals();toast("Demo approval recorded. No real message sent.")};const reject=document.createElement("button");reject.className="btn danger small";reject.textContent="Reject";reject.onclick=()=>{approvals=approvals.filter(x=>x.id!==a.id);updateStats();renderApprovals();toast("Draft rejected.")};const edit=document.createElement("button");edit.className="btn small";edit.textContent="Save edit";edit.onclick=()=>{a.draft=draft.value;toast("Draft updated.")};actions.append(approve,edit,reject);item.append(heading,document.createTextNode(" "),reason,incoming,label,draft,actions);list.appendChild(item)});updateStats()}
+function saveAgent(){const name=document.getElementById("agent-name").value.trim();if(!name){toast("Enter an assistant name.");return}toast("Assistant personality saved for this session.")}
+function testAI(){const input=document.getElementById("test-message").value.trim(),output=document.getElementById("ai-output");if(!input){toast("Enter a message first.");return}const lower=input.toLowerCase();let response;if(/refund|complaint|angry|lawyer|legal|guarantee|payment|bank|password/.test(lower)){response="This message may require human attention. I recommend reviewing it before sending a reply.";approvals.push({id:Date.now(),name:"AI test conversation",message:input,draft:"Thank you for reaching out. We would like to understand your concern better. A member of our team will review this and get back to you.",reason:"Sensitive or uncertain message"});updateStats();renderApprovals();toast("Sensitive message sent to the approval centre.")}else if(/hello|hi |hey|good morning|good afternoon/.test(lower)){response="Hello! Thank you for reaching out. It's great to hear from you. How can I help you today?"}else if(/price|cost|how much/.test(lower)){response="Thanks for your interest! Could you tell me which product or service you're asking about so I can provide the correct information?"}else if(/service|offer|provide/.test(lower)){response="Thanks for getting in touch! We'd be happy to tell you about our services. Please let us know what you're particularly interested in."}else if(/thank/.test(lower)){response="You're very welcome! We're always happy to help."}else{response="Thank you for your message. I understand your enquiry. Could you share a little more detail so I can give you a helpful and accurate response?"}output.textContent=response}
+let knowledge=[];
+function addKnowledge(){const title=document.getElementById("knowledge-title").value.trim(),content=document.getElementById("knowledge-content").value.trim();if(!title||!content){toast("Complete both fields first.");return}knowledge.push({title,content});document.getElementById("knowledge-title").value="";document.getElementById("knowledge-content").value="";renderKnowledge();toast("Information added to this session's knowledge base.")}
+function renderKnowledge(){const list=document.getElementById("knowledge-list");list.innerHTML="";if(!knowledge.length){list.innerHTML='<div class="empty">No knowledge entries yet.</div>';return}knowledge.forEach((k,i)=>{const item=document.createElement("div");item.className="approval-item";const title=document.createElement("strong");title.textContent=k.title;const content=document.createElement("p");content.textContent=k.content;const remove=document.createElement("button");remove.className="btn small danger";remove.textContent="Remove";remove.onclick=()=>{knowledge.splice(i,1);renderKnowledge()};item.append(title,content,remove);list.appendChild(item)})}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+updateStats();renderApprovals();
+</script>
+</body>
+</html>
